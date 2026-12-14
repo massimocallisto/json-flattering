@@ -2,14 +2,13 @@
 
 # --- Configurazione ---
 VERSION=$1
-IMAGE_NAME=$2
-TAG_FULL="$IMAGE_NAME:$VERSION"
+YOURACCOUNT_DOCKER=$2
+TAG_FULL="$YOURACCOUNT_DOCKER/json-flattering:$VERSION"
 
 # 1. Comando di Build
 echo "Building $TAG_FULL..."
-exit
 
-docker build --no-cache -t "$TAG_FULL" .
+docker buildx build --platform linux/amd64 --no-cache -t "$TAG_FULL" .
 
 # Controllo esito build (Corretto il typo 'Erro')
 if [ $? -ne 0 ]; then

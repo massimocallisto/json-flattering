@@ -234,7 +234,7 @@ Create `compose.yaml` next to `.env` and copy this configuration:
 ```yaml
 services:
   json-flattering:
-    image: massimocallisto/json-flattering:1.1.0-dipme
+    image: YOURACCOUNT_DOCKER/json-flattering:2.0.0
     restart: unless-stopped
     environment:
       MQTT_IN_BROKER: "${MQTT_IN_BROKER:?Set MQTT_IN_BROKER in .env}"
@@ -316,14 +316,13 @@ chmod +x build.sh
 The script currently defines:
 
 ```bash
-VERSION="1.1.0-dipme"
-IMAGE_NAME="massimocallisto/json-flattering"
+./build.sh "2.0.0" "YOURACCOUNT_DOCKER"
 ```
 
 It builds the local image using:
 
 ```bash
-docker build --no-cache -t massimocallisto/json-flattering:1.1.0-dipme .
+docker build --no-cache -t YOURACCOUNT_DOCKER/json-flattering:2.0.0 .
 ```
 
 The build does not reuse cached image layers. If it fails, the script exits before

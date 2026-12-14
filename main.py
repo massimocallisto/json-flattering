@@ -114,15 +114,19 @@ def send_to_thingsboard(json_str: str, topic_in : str = ""):
     device_id = None
     is_gateway = False
 
+    device_type = "unknown"
+    if "sensorType" in json_obj:
+        device_type = json_obj['sensorType']
+    elif "sensor_type" in json_obj:
+        device_type = json_obj['sensor_type']
+
     if "/device/message" in topic_in:
         device_ref = json_obj['id']
-        device_type = json_obj['sensorType']
         device_panid = json_obj['panid']
         device_id = f"{device_type}-{device_panid}-{device_ref}"
     elif "/accelerometer/message" in topic_in or "/gateway/message" in topic_in:
         #/ sacconi / ap / accelerometer / message / dipme3
         device_ref = json_obj['id']
-        device_type = json_obj['sensorType']
         device_id = f"{device_type}-{device_ref}"
         if "/gateway/message" in topic_in:
             is_gateway = True
@@ -198,10 +202,20 @@ def on_message_out(client, userdata, rc):
     pass
 
 def set_mqtt_out():
-    logger.info("SET standard MQTT OUT client")
     if MQTT_OUT["host"] is not None and \
         (MQTT_IN["host"] != MQTT_OUT["host"] or
          MQTT_IN["port"] != MQTT_OUT["port"]):
+        logger.info("SET standard MQTT OUT client for broker " + MQTT_OUT["host"] + ":" + str(MQTT_OUT["port"]))
+        client_out = get_client(
+            username=MQTT_OUT["username"],
+            password=MQTT_OUT["password"],
+            on_connect=on_connect_out,
+            on_disconnect=on_disconnect_out,
+            transport=MQTT_OUT["transport"]
+        )
+        client_out.connect(
+            MQTT_OUT["host"],
+        )
         client_out = get_client(
             username=MQTT_OUT["username"],
             password=MQTT_OUT["password"],
@@ -252,6 +266,7 @@ def send_cpu_memory_usage():
 
 
 if __name__ == '__main__':
+    logging.info("Connecting to source: " + MQTT_IN["host"] + ":" + str(MQTT_IN["port"]))
     client_in = get_client(
         username=MQTT_IN["username"],
         password=MQTT_IN["password"],
@@ -268,6 +283,7 @@ if __name__ == '__main__':
 
     # SET OUT CLIENT
     if use_tbgw:
+        logging.info("Using ThingsBoard as destination broker: " + MQTT_IN["host"])
         gateway = TBGatewayMqttClient(MQTT_OUT["host"], MQTT_OUT["port"], gateway_token)
         #gateway = TBGatewayMqttClient("193.205.92.131", 1883, "zrXhq3axnjp0FJpPzGqp")
 
